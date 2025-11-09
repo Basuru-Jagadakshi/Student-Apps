@@ -1,0 +1,69 @@
+query GetClassList{
+  class_list {
+    class_id
+    class_name
+  }
+}
+
+query GetClassById($id : Int!){
+    class_by_id(class_id : $id){
+        class_id,
+        class_name
+    }
+}
+
+mutation AddClass($class : Class!){
+    add_class(classRecord : $class){
+        class_id,
+        class_name
+    }
+}
+
+mutation UpdateClass($class : Class!){
+    update_class(classRecord : $class){
+        class_id,
+        class_name
+    }
+}
+
+query GetStudentList{
+    student_list{
+        student_id,
+        student_name,
+        age,
+        class_details{
+            class_id,
+            class_name
+        }
+    }
+}
+
+query GetStudentById($id : Int!){
+    student_by_id(student_id : $id){
+        student_id,
+        student_name,
+        age,
+        class_details{
+            class_id,
+            class_name
+        }
+    }
+}
+
+mutation AddStudent($student : Student!){
+    add_student(studentRecord : $student){
+        student_id,
+        student_name,
+        age,
+        class_id
+    }
+}
+
+mutation UpdateStudent($student: Student!) {
+  update_student(studentRecord: $student) {
+    student_id
+    student_name
+    age
+    class_id
+  }
+}

@@ -1,0 +1,41 @@
+input Class {
+  class_id: Int
+  class_name: String!
+}
+
+type ClassData {
+  class_id: Int
+  class_name: String
+}
+
+type Mutation {
+  add_class(classRecord: Class!): ClassData
+  update_class(classRecord: Class!): ClassData
+  delete_class(class_id: Int!): Int
+  add_student(studentRecord: Student!): StudentData
+  update_student(studentRecord: Student!): StudentData
+  delete_student(student_id: Int!): Int
+}
+
+type Query {
+  class_list: [ClassData!]!
+  class_by_id(class_id: Int!): ClassData
+  student_list: [StudentData!]!
+  student_by_id(student_id: Int!): StudentData
+}
+
+input Student {
+  student_id: Int
+  student_name: String!
+  age: Int!
+  class_id: Int!
+}
+
+type StudentData {
+  student_id: Int
+  student_name: String
+  age: Int
+  class_id: Int
+  class_details: ClassData
+}
+

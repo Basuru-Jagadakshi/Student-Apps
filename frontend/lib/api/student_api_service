@@ -1,0 +1,117 @@
+import 'dart:convert';
+import 'package:frontend/data/Student.dart';
+import 'package:http/http.dart' as http;
+
+class StudentApiService {
+
+  // Base URL for the API
+  static const String baseUrl = "http://10.110.0.135:9090/students";
+
+  // Fetch all students from the API
+  Future<List<Student>> fetchAllStudents() async {
+    try {
+      final response = await http.get(Uri.parse(baseUrl));
+
+      if (response.statusCode == 200) {
+        List<dynamic> responseData = json.decode(response.body);
+        List<Student> students = responseData.map((json) {
+          return Student.fromJson(json);
+        }).toList();
+        return students;
+      } else {
+        print("Failed to fetch students");
+        throw Exception("Failed to fetch students");
+      }
+    } catch (error) {
+      print("Error: $error");
+      throw Exception("Failed to fetch students xxxxxx");
+    }
+  }
+
+  // Fetch a single student by ID
+  Future<Student> fetchSingleStudent(int id) async {
+    final String url = "$baseUrl/$id";
+
+    try {
+      final response = await http.get(Uri.parse(url));
+
+      if (response.statusCode == 200) {
+        Student student = Student.fromJson(json.decode(response.body));
+        return student;
+      } else {
+        print("Failed to fetch student");
+        throw Exception("Failed to fetch student");
+      }
+    } catch (error) {
+      print("Error: $error");
+      throw Exception("Failed to fetch student");
+    }
+  }
+
+  // Add a new student
+  Future<Student> addStudent(Student student) async {
+    try {
+      final response = await http.post(
+        Uri.parse(baseUrl),
+        headers: {"Content-Type": "application/json"},
+        body: json.encode(student.toJson()),
+      );
+
+      print("Response status code: ${response.statusCode}");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        Student newStudent = Student.fromJson(json.decode(response.body));
+        return newStudent;
+      } else {
+        print("Failed to add student, status code: ${response.statusCode}");
+        print("Response body: ${response.body}");
+        throw Exception("Failed to add student");
+      }
+    } catch (error) {
+      print("Error: $error");
+      throw Exception("Failed to add student");
+    }
+  }
+
+  // Update an existing student
+  Future<Student> updateStudent(Student student) async {
+
+    try {
+      final response = await http.put(
+        Uri.parse(baseUrl),
+        headers: {"Content-Type": "application/json"},
+        body: json.encode(student.toJsonForUpdate()), 
+      );
+
+      if (response.statusCode == 200) {
+        Student updatedStudent = Student.fromJson(json.decode(response.body));
+        return updatedStudent;
+      } else {
+        print("Failed to update student, status code: ${response.statusCode}");
+        print("Response body: ${response.body}");
+        throw Exception("Failed to update student");
+      }
+    } catch (error) {
+      print("Error: $error");
+      throw Exception("Failed to update student");
+    }
+  }
+
+  // Delete a student
+  Future<void> deleteStudent(int id) async {
+    final String url = "$baseUrl/$id";
+
+    try {
+      final response = await http.delete(Uri.parse(url));
+      print("Response status code: ${response.statusCode}");
+
+      if (response.statusCode != 200) {
+        print("Failed to delete student, status code: ${response.statusCode}");
+        throw Exception("Failed to delete student");
+      }
+    } catch (error) {
+      print("Error: $error");
+      throw Exception("Failed to delete student");
+    }
+  }
+}
